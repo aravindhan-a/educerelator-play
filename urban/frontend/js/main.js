@@ -8,7 +8,7 @@ import { recordAnswer, recordScreenTime, loadStats, getLast7Days, formatDuration
 import { playCorrectChime, playWrongBuzz, playToggleBlip, unlockAudio } from "./sound-fx.js";
 import { drawSessionCard, drawStreakCard, drawReportCard, shareCard } from "./share-cards.js";
 import { playAudio, unlockSpeech } from "../../../shared-lib/audio-player.js";
-import { track, recencyBucket } from "./usage.js";
+import { track, recencyBucket, countVisit } from "./usage.js";
 import { INDIA, savedCountry, saveCountry, detectCountry } from "../../../content/countries.js";
 import { LANGUAGES, getLanguage, isPreview } from "../../../content/languages.js";
 import { openWorldPicker } from "./world.js";
@@ -557,6 +557,7 @@ onAuthChange(async (user) => {
   // Demo mode (?demo=1, see index.html) always runs as a seeded guest, even
   // on a signed-in device, so pitch data can never sync into a real account.
   if (window.EC_DEMO) user = null;
+  countVisit(!!user);
   if (user) {
     currentUser = user;
     guestMode = false;
