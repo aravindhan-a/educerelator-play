@@ -37,10 +37,19 @@ service cloud.firestore {
         && request.resource.data.keys().size() == 1
         && okField(request.resource.data.keys()[0])
         && request.resource.data[request.resource.data.keys()[0]] == 1;
+      // Firestore rule sets have no toList(), so check each field: it either
+      // stays the same or goes up by exactly 1, and only one field changes.
+      function sameOrPlusOne(f) {
+        return request.resource.data.get(f, 0) == resource.data.get(f, 0)
+          || request.resource.data.get(f, 0) == resource.data.get(f, 0) + 1;
+      }
       allow update: if request.resource.data.diff(resource.data).affectedKeys().size() == 1
-        && okField(request.resource.data.diff(resource.data).affectedKeys().toList()[0])
-        && request.resource.data[request.resource.data.diff(resource.data).affectedKeys().toList()[0]]
-             == resource.data.get(request.resource.data.diff(resource.data).affectedKeys().toList()[0], 0) + 1;
+        && request.resource.data.keys().hasOnly(['guestVisits', 'signedInVisits', 'newDevices', 'sessions', 'completes'])
+        && sameOrPlusOne('guestVisits')
+        && sameOrPlusOne('signedInVisits')
+        && sameOrPlusOne('newDevices')
+        && sameOrPlusOne('sessions')
+        && sameOrPlusOne('completes');
       allow delete: if false;
     }
 
