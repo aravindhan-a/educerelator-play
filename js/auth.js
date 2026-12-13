@@ -18,6 +18,7 @@ import {
   getDoc,
   updateDoc,
   serverTimestamp,
+  increment,
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { FIREBASE_CONFIG } from "./firebase-config.js";
 
@@ -83,4 +84,14 @@ export async function loadUserProgress(uid) {
 
 export function saveUserProgress(uid, progress) {
   updateDoc(doc(db, "users", uid), { progress }).catch(() => {});
+}
+
+// Anonymous usage counters (see js/usage.js and the /usage rules in
+// firestore.rules). Adds 1 to one named field on today's doc and on the
+// all-time doc. Stores no ids, names or device details; works for guests.
+export function bumpUsage(field) {
+  const day = new Date().toISOString().slice(0, 10);
+  for (const id of [day, "all"]) {
+    setDoc(doc(db, "usage", id), { [field]: increment(1) }, { merge: true }).catch(() => {});
+  }
 }
