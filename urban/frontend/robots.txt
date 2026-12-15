@@ -1,5 +1,7 @@
 User-agent: *
 Allow: /
 Disallow: /admin.html
+Disallow: /world.html
+Disallow: /world/
 
 Sitemap: https://educerelator.com/sitemap.xml

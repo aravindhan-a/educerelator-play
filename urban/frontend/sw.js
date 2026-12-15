@@ -12,7 +12,7 @@
 // PRECACHE must cover the FULL module-import graph of js/main.js — ES modules
 // fetch each import separately (no ?v= on imports) and one miss rejects the
 // whole graph. Bump VERSION on any precached-asset change.
-const VERSION = "v14";
+const VERSION = "v15";
 const CACHE = `ecplay-${VERSION}`;
 const PRECACHE = [
   "/",
@@ -28,8 +28,6 @@ const PRECACHE = [
   "/js/sound-fx.js",
   "/js/stats.js",
   "/js/usage.js",
-  "/js/world.js",
-  "/js/world-land.js",
   "/content/curriculum.js",
   "/content/exams.js",
   "/content/regions.js",

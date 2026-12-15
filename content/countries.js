@@ -1,4 +1,6 @@
-// Countries EC Play serves ("Built by Educerelator. Built for the world.").
+// Countries EC Play serves. EC Play is India only for now (Dec 2026): the
+// other Wave 1 countries are kept in PAUSED_COUNTRIES so they can be switched
+// back on later, but no screen offers them.
 //
 // Wave 1 = countries whose children can learn in languages EC Play already
 // supports with verified content. India keeps every class and exam track;
@@ -14,7 +16,7 @@
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const ALL_LANGS = ["en", "hi", "ta", "te", "bn", "mr", "gu", "kn", "ml", "pa", "ur", "or", "ne"];
 
-export const COUNTRIES = [
+const ALL_COUNTRIES = [
   { code: "IN", name: "India", flag: "🇮🇳", lat: 22.5, lon: 79, langs: ALL_LANGS, defaultLang: null,
     classes: range(1, 12), exams: true, regions: true, grade: (n) => `Class ${n}`,
     tz: ["Asia/Kolkata", "Asia/Calcutta"] },
@@ -39,6 +41,10 @@ export const COUNTRIES = [
   { code: "GM", name: "The Gambia", flag: "🇬🇲", lat: 13.45, lon: -15.4, langs: ["en"], defaultLang: "en",
     classes: [1], grade: (n) => `Grade ${n}`, tz: ["Africa/Banjul"] },
 ];
+
+// India only for now. Move a country back into COUNTRIES to switch it on.
+export const COUNTRIES = ALL_COUNTRIES.filter((c) => c.code === "IN");
+export const PAUSED_COUNTRIES = ALL_COUNTRIES.filter((c) => c.code !== "IN");
 
 export const COUNTRY_KEY = "ecplay_country";
 const BY_CODE = new Map(COUNTRIES.map((c) => [c.code, c]));

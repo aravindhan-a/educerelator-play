@@ -9,9 +9,8 @@ import { playCorrectChime, playWrongBuzz, playToggleBlip, unlockAudio } from "./
 import { drawSessionCard, drawStreakCard, drawReportCard, shareCard } from "./share-cards.js";
 import { playAudio, unlockSpeech } from "../../../shared-lib/audio-player.js";
 import { track, recencyBucket, countVisit } from "./usage.js";
-import { INDIA, savedCountry, saveCountry, detectCountry } from "../../../content/countries.js";
+import { INDIA, saveCountry } from "../../../content/countries.js";
 import { LANGUAGES, getLanguage, isPreview } from "../../../content/languages.js";
-import { openWorldPicker } from "./world.js";
 import {
   createAdaptiveState,
   recordAttempt,
@@ -144,17 +143,17 @@ let lastSessionRecord = false;
 // ── runtime state ──
 let guestMode       = localStorage.getItem(GUEST_KEY) === "1";
 let lang            = localStorage.getItem(LANG_KEY) || "en";
+// India only for now: a saved paused (non-Indian preview) language falls back
+// to English, and the paused International track falls back to CBSE.
+if (!getLanguage(lang)) { lang = "en"; localStorage.setItem(LANG_KEY, lang); }
 let curriculum      = localStorage.getItem(CURR_KEY) || "cbse";
+if (curriculum === "international") { curriculum = "cbse"; localStorage.setItem(CURR_KEY, curriculum); }
 let region          = "all"; // resolved from the user's location by detectRegion()
-// Country ("Built for the world"): India keeps every class; other countries
-// start with Class 1. Anyone who has already played on this device is an
-// existing India user, so they never get asked; only new visitors see the
-// world picker.
-let country         = savedCountry();
-if (!country) {
-  const hasHistory = (() => { try { return !!localStorage.getItem("lastPlayed") || (loadStats().totalAnswered || 0) > 0; } catch { return false; } })();
-  if (hasHistory) { country = INDIA; saveCountry("IN"); }
-}
+// Country: EC Play is India only for now (Dec 2026), so every learner is in
+// India and nobody is asked to pick a country. The other countries are paused
+// in content/countries.js.
+let country         = INDIA;
+saveCountry("IN");
 const activeCountry = () => country || INDIA;
 const gradeName     = (n) => activeCountry().grade(n);
 let soundOn         = localStorage.getItem(SOUND_KEY) !== "0"; // default on
@@ -673,10 +672,14 @@ function renderLangSwitcher() {
   const g1 = document.createElement("optgroup");
   g1.label = `${(country || INDIA).flag} ${(country || INDIA).name}`;
   own.map(getLanguage).filter(Boolean).forEach((l) => g1.appendChild(langOption(l)));
-  const g2 = document.createElement("optgroup");
-  g2.label = "More languages";
-  LANGUAGES.filter((l) => !own.includes(l.code)).forEach((l) => g2.appendChild(langOption(l)));
-  langSwitcher.append(g1, g2);
+  langSwitcher.append(g1);
+  const more = LANGUAGES.filter((l) => !own.includes(l.code));
+  if (more.length) {
+    const g2 = document.createElement("optgroup");
+    g2.label = "More languages";
+    more.forEach((l) => g2.appendChild(langOption(l)));
+    langSwitcher.append(g2);
+  }
   langSwitcher.value = getLanguage(lang) ? lang : "en";
 }
 function showPreviewNote() {
@@ -723,12 +726,8 @@ function renderClassGrid() {
   }
   document.getElementById("exam-section")?.classList.toggle("hidden", !c.exams);
   document.getElementById("exam-grid")?.classList.toggle("hidden", !c.exams);
-  const flagBtn = document.getElementById("country-btn");
-  if (flagBtn) {
-    flagBtn.textContent = c.flag;
-    flagBtn.setAttribute("aria-label", `Country: ${c.name}. Change country`);
-    flagBtn.classList.remove("hidden");
-  }
+  // The country button stays hidden while EC Play is India only.
+  document.getElementById("country-btn")?.classList.add("hidden");
 }
 renderClassGrid();
 
@@ -745,13 +744,7 @@ function setCountry(c, { setLanguage = true } = {}) {
   if (c.regions) detectRegion(); else { region = "all"; showRegionLabel(); }
 }
 
-document.getElementById("country-btn")?.addEventListener("click", () => {
-  openWorldPicker({ current: activeCountry(), onChoose: (c) => setCountry(c) });
-});
-// First visit: ask where the learner is, with the device's best guess ready.
-if (!country && !window.EC_DEMO) {
-  openWorldPicker({ onChoose: (c) => setCountry(c) });
-}
+// The world picker (js/world.js) is paused while EC Play is India only.
 
 // ── NEET / JEE / UPSC revision (in-app, parallel to the K-12 loop) ──
 const examGridEl   = document.getElementById("exam-grid");
