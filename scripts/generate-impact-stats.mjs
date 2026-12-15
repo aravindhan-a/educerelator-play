@@ -12,12 +12,16 @@
 
 import { readFileSync, writeFileSync, readdirSync, statSync } from "node:fs";
 import { join, dirname } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LEVELS = join(ROOT, "content/levels");
 const EXAMS = join(ROOT, "content/exams");
 const ABOUT = join(ROOT, "urban/frontend/about.html");
+// Count only the languages the app offers (paused preview languages stay in
+// the banks but are not offered while EC Play is India only).
+const { LANGUAGES } = await import(pathToFileURL(join(ROOT, "content/languages.js")));
+const OFFERED_LANGS = new Set(LANGUAGES.map((l) => l.code));
 
 const readJson = (p) => JSON.parse(readFileSync(p, "utf8"));
 const questionsOf = (j) =>
@@ -40,7 +44,7 @@ for (const f of readdirSync(LEVELS)) {
   classes.add(Number(m[1]));
   subjects.add(m[2]);
   levelQuestions += qs.length;
-  for (const q of qs) for (const k of Object.keys(q.prompt || {})) languages.add(k);
+  for (const q of qs) for (const k of Object.keys(q.prompt || {})) if (OFFERED_LANGS.has(k)) languages.add(k);
 }
 
 let examQuestions = 0;

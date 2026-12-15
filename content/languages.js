@@ -6,8 +6,12 @@
 //   strings live in content/i18n/class1-preview.json; when a review is done,
 //   set the status there and here to "reviewed".
 // dir "rtl" languages render right to left.
+//
+// EC Play is India only for now (Dec 2026), so the preview languages (drafted
+// for Class 1 learners outside India) are paused: they stay in ALL_LANGUAGES
+// and in the question banks, but the app no longer offers them.
 
-export const LANGUAGES = [
+const ALL_LANGUAGES = [
   { code: "en", native: "English", english: "English", status: "reviewed" },
   { code: "hi", native: "हिन्दी", english: "Hindi", status: "reviewed" },
   { code: "bn", native: "বাংলা", english: "Bengali", status: "reviewed" },
@@ -27,6 +31,9 @@ export const LANGUAGES = [
   { code: "zh", native: "中文", english: "Chinese", status: "preview" },
   { code: "es", native: "Español", english: "Spanish", status: "preview" },
 ];
+
+export const LANGUAGES = ALL_LANGUAGES.filter((l) => l.status !== "preview");
+export const PAUSED_LANGUAGES = ALL_LANGUAGES.filter((l) => l.status === "preview");
 
 const BY_CODE = new Map(LANGUAGES.map((l) => [l.code, l]));
 export const getLanguage = (code) => BY_CODE.get(code) || null;
